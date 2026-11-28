@@ -57,7 +57,10 @@ const nextConfig: NextConfig = {
       .filter(Boolean)
       .map((hostname) => ({ protocol: "https" as const, hostname })),
   },
-  experimental: { serverActions: { bodySizeLimit: "32kb" } },
+  experimental: {
+    agentUpgrade: "security",
+    serverActions: { bodySizeLimit: "32kb" },
+  },
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },
