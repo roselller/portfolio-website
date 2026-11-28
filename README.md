@@ -4,6 +4,22 @@ Welcome to my portfolio, in a website! See it live at **[roseller.vercel.app](ht
 
 My projects, photos, and writing live on one page. The projects can also hang on a 3D signpost: pick a sign to read about the project behind it.
 
+## Preview
+
+![Portfolio website interactive walkthrough](docs/previews/showcase.gif)
+
+|                         Work — Project Carousel (Light)                          |                           Work — 3D Signpost (Light)                           |
+| :------------------------------------------------------------------------------: | :----------------------------------------------------------------------------: |
+| ![Work page project carousel in light mode](docs/previews/work-cards-light.webp) | ![Work page 3D signpost in light mode](docs/previews/work-signpost-light.webp) |
+
+|                         Work — Project Carousel (Dark)                         |                                 Project Detail                                  |
+| :----------------------------------------------------------------------------: | :-----------------------------------------------------------------------------: |
+| ![Work page project carousel in dark mode](docs/previews/work-cards-dark.webp) | ![Project detail cover card and brief](docs/previews/project-detail-light.webp) |
+
+|                                             About                                              |                                Contact                                |
+| :--------------------------------------------------------------------------------------------: | :-------------------------------------------------------------------: |
+| ![About page with biography, quote card, skills, and timeline](docs/previews/about-light.webp) | ![Contact page with form and links](docs/previews/contact-light.webp) |
+
 ## What you'll find
 
 - **Project cards and a 3D signpost.** Browse the cards, or switch to the signpost and move your cursor to tilt it.
