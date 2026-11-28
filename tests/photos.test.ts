@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { folderDate, workPath } from "../src/lib/work-path";
 import {
   instagramPostUrl,
   isPostId,
@@ -86,22 +85,6 @@ test("posts are listed latest first and bad ids are dropped", () => {
   ).map((item) => item.id);
   assert.deepEqual(ids, ["17", "10", "9", "2"]);
   assert.ok(isPostId("17") && !isPostId("17/") && !isPostId("-1"));
-});
-
-test("sub-pages are labelled like folders on disk", () => {
-  assert.equal(
-    workPath("projects", 1, "portfolio-website"),
-    "~/PROJECTS/01_portfolio-website/",
-  );
-  assert.equal(
-    workPath("photography", 17, folderDate("[17] 18.05.26")),
-    "~/PHOTOGRAPHY/17_18.05.26/",
-  );
-  assert.equal(
-    workPath("projects", 12, " My  Big/Project "),
-    "~/PROJECTS/12_My-Big-Project/",
-  );
-  assert.equal(folderDate("no number"), "no number");
 });
 
 test("only an https instagram.com address is linked from a post", () => {

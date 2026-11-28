@@ -22,14 +22,6 @@ export const siteCopy = {
     photos: { tab: "photography", windowTitle: "bnhisu_photography" },
     writing: { tab: "writing", windowTitle: "writing" },
   },
-  intro: {
-    eyebrow: "A LITTLE CONTEXT",
-    heading: "At the intersection of",
-    emphasis: "thoughtful & unexpected.",
-    bio: "I’m Roseller, a designer and developer drawn to the space where an idea becomes something you can experience. I care about the details you notice, and the ones you simply feel.",
-    aboutCta: "Meet the person",
-    contactCta: "Make something together",
-  },
   footer: {
     tagline: "Design with intention. Build with care.",
     links: [

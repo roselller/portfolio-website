@@ -17,10 +17,12 @@ import type { Project } from "@/data/projects";
 import {
   keyMove,
   parkedOffset,
+  planSlideTransitions,
   slideOffset,
   slideState,
   stepIndex,
   swipeStep,
+  type SlideTransition,
 } from "@/lib/carousel";
 import { formatCount } from "@/lib/format-count";
 import { ProjectCoverTitle } from "./ProjectCoverTitle";
@@ -81,6 +83,49 @@ function CardContent({
   );
 }
 
+function initialPositions(count: number) {
+  return Array.from({ length: count }, (_, index) =>
+    parkedOffset(slideOffset(index, 0, count)),
+  );
+}
+
+type CarouselState = {
+  active: number;
+  count: number;
+  positions: number[];
+  transitions: SlideTransition[];
+  tick: number;
+};
+
+function applyCarouselMove(
+  prev: CarouselState,
+  computeNext: (prevActive: number) => number,
+  count: number,
+  explicitStep?: number,
+): CarouselState {
+  if (count <= 1) return prev;
+  const prevPositions =
+    prev.count === count ? prev.positions : initialPositions(count);
+  const prevActive =
+    prev.count === count ? ((prev.active % count) + count) % count : 0;
+  const nextActive = computeNext(prevActive);
+  if (nextActive === prevActive && !explicitStep) return prev;
+  const transitions = planSlideTransitions(
+    prevPositions,
+    prevActive,
+    nextActive,
+    count,
+    explicitStep,
+  );
+  return {
+    active: nextActive,
+    count,
+    positions: transitions.map((item) => item.toOffset),
+    transitions,
+    tick: prev.tick + 1,
+  };
+}
+
 /**
  * The list view of the Work page: the project in focus in the middle, its
  * neighbours faded out on either side, and dots underneath. It moves on its
@@ -97,7 +142,13 @@ export function ProjectCarousel({
 }) {
   const { reduced } = useProjectView();
   const count = projects.length;
-  const [active, setActive] = useState(0);
+  const [carousel, setCarousel] = useState<CarouselState>(() => ({
+    active: 0,
+    count,
+    positions: initialPositions(count),
+    transitions: [],
+    tick: 0,
+  }));
   const [stopped, setStopped] = useState(false);
   const [hovering, setHovering] = useState(false);
   const [focusWithin, setFocusWithin] = useState(false);
@@ -115,14 +166,35 @@ export function ProjectCarousel({
   // Set by a key press made on a card, so focus follows the card that takes over.
   const refocusCard = useRef(false);
 
-  const current = count ? ((active % count) + count) % count : 0;
+  const synced = carousel.count === count;
+  const current = count
+    ? (((synced ? carousel.active : 0) % count) + count) % count
+    : 0;
+  const positions = synced ? carousel.positions : initialPositions(count);
   const autoplay = !reduced && !stopped && count > 1;
   const paused = hovering || focusWithin || !onScreen || !tabVisible;
+
+  function move(
+    computeNext: (prevActive: number) => number,
+    explicitStep?: number,
+  ) {
+    setCarousel((prev) =>
+      applyCarouselMove(prev, computeNext, count, explicitStep),
+    );
+  }
 
   useEffect(() => {
     if (!autoplay || paused) return;
     const timer = window.setTimeout(
-      () => setActive((index) => stepIndex(index, 1, count)),
+      () =>
+        setCarousel((prev) =>
+          applyCarouselMove(
+            prev,
+            (index) => stepIndex(index, 1, count),
+            count,
+            1,
+          ),
+        ),
       AUTO_ADVANCE_MS,
     );
     return () => window.clearTimeout(timer);
@@ -142,18 +214,61 @@ export function ProjectCarousel({
     };
   }, []);
 
-  // A card that stops being the focused one drops its lean, so it does not
-  // carry a stale angle into its next turn; a key press made on a card moves
-  // keyboard focus to the card that took over (the old one is now a side card).
+  // Synchronise wrapping/entering slide starts before paint so cards glide as
+  // one ribbon without crossing the center; drop stale tilt angles on inactive
+  // cards; move keyboard focus to the newly active card after arrow/Home/End.
   useLayoutEffect(() => {
     const root = region.current;
     if (!root) return;
     cancelAnimationFrame(tiltFrame.current);
-    for (const slide of root.querySelectorAll<HTMLElement>(
-      '.carousel-slide:not([data-state="active"])',
-    )) {
-      slide.style.removeProperty("--tilt-x");
-      slide.style.removeProperty("--tilt-y");
+    const slides = root.querySelectorAll<HTMLElement>(".carousel-slide");
+    for (const slide of slides) {
+      if (slide.dataset.state !== "active") {
+        delete slide.dataset.tilting;
+        slide.style.removeProperty("--tilt-x");
+        slide.style.removeProperty("--tilt-y");
+      }
+    }
+    if (
+      !reduced &&
+      synced &&
+      carousel.tick > 0 &&
+      carousel.transitions.length === slides.length
+    ) {
+      const snapped: Array<{
+        slide: HTMLElement;
+        transition: SlideTransition;
+      }> = [];
+      for (let i = 0; i < slides.length; i++) {
+        const transition = carousel.transitions[i];
+        if (!transition.instant && transition.fromOffset === null) continue;
+        const slide = slides[i];
+        slide.style.transition = "none";
+        if (transition.fromOffset !== null) {
+          slide.style.setProperty("--offset", String(transition.fromOffset));
+          if (transition.fromHidden) {
+            slide.style.opacity = "0";
+            slide.style.setProperty("--state-scale", "0.8");
+          }
+        }
+        snapped.push({ slide, transition });
+      }
+      if (snapped.length > 0) {
+        void root.offsetWidth;
+        for (const { slide, transition } of snapped) {
+          slide.style.removeProperty("transition");
+          if (transition.fromOffset !== null) {
+            slide.style.setProperty("--offset", String(transition.toOffset));
+            if (transition.fromHidden) {
+              slide.style.removeProperty("opacity");
+              slide.style.removeProperty("--state-scale");
+            }
+          }
+        }
+        // Flush once more so entering slides begin transitioning in the same
+        // frame as slides that did not need a snap.
+        void root.offsetWidth;
+      }
     }
     if (!refocusCard.current) return;
     refocusCard.current = false;
@@ -162,15 +277,15 @@ export function ProjectCarousel({
         '.carousel-slide[data-state="active"] .carousel-card',
       )
       ?.focus({ preventScroll: true });
-  }, [current]);
+  }, [carousel.tick, carousel.transitions, reduced, synced]);
 
   // Anything the visitor does hands the carousel over to them for good.
-  function goTo(index: number) {
-    setActive(index);
+  function goTo(index: number, explicitStep?: number) {
+    move(() => index, explicitStep);
     setStopped(true);
   }
   function stepBy(step: number) {
-    setActive((index) => stepIndex(index, step, count));
+    move((index) => stepIndex(index, step, count), step);
     setStopped(true);
   }
 
@@ -178,13 +293,13 @@ export function ProjectCarousel({
     // Browser and system shortcuts (Alt+Left for back, Cmd+Arrow, ...) are not ours.
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
       return;
-    const move = keyMove(event.key);
-    if (!move) return;
+    const moveKey = keyMove(event.key);
+    if (!moveKey) return;
     event.preventDefault();
     const target =
-      "step" in move
-        ? stepIndex(current, move.step, count)
-        : move.to === "first"
+      "step" in moveKey
+        ? stepIndex(current, moveKey.step, count)
+        : moveKey.to === "first"
           ? 0
           : count - 1;
     // Only when the focused card changes will the layout effect above run.
@@ -192,7 +307,7 @@ export function ProjectCarousel({
       target !== current &&
       event.target instanceof Element &&
       event.target.closest(".carousel-card") !== null;
-    goTo(target);
+    goTo(target, "step" in moveKey ? moveKey.step : undefined);
   }
 
   function onPointerDown(event: PointerEvent<HTMLElement>) {
@@ -231,26 +346,33 @@ export function ProjectCarousel({
     const { clientX, clientY } = event;
     cancelAnimationFrame(tiltFrame.current);
     tiltFrame.current = requestAnimationFrame(() => {
+      if (slide.dataset.state !== "active") return;
       const box = slide.getBoundingClientRect();
       if (!box.width || !box.height) return;
       const x = ((clientX - box.left) / box.width) * 2 - 1;
       const y = ((clientY - box.top) / box.height) * 2 - 1;
+      slide.dataset.tilting = "on";
       slide.style.setProperty("--tilt-x", String(Math.max(-1, Math.min(1, x))));
       slide.style.setProperty("--tilt-y", String(Math.max(-1, Math.min(1, y))));
     });
   }
   function onTiltEnd(event: PointerEvent<HTMLElement>) {
     cancelAnimationFrame(tiltFrame.current);
+    delete event.currentTarget.dataset.tilting;
     event.currentTarget.style.removeProperty("--tilt-x");
     event.currentTarget.style.removeProperty("--tilt-y");
   }
   // A click on a side card brings it into focus; with a modifier held it is
   // an ordinary link again (new tab and so on).
-  function onSideCardClick(event: MouseEvent<HTMLElement>, index: number) {
+  function onSideCardClick(
+    event: MouseEvent<HTMLElement>,
+    index: number,
+    side: "left" | "right",
+  ) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
       return;
     event.preventDefault();
-    goTo(index);
+    goTo(index, side === "left" ? -1 : 1);
   }
 
   return (
@@ -304,7 +426,7 @@ export function ProjectCarousel({
               data-ascii={state === "active" ? "off" : undefined}
               data-ascii-contained=""
               inert={state === "hidden"}
-              style={{ "--offset": parkedOffset(offset) } as CSSProperties}
+              style={{ "--offset": positions[index] } as CSSProperties}
               onPointerMove={state === "active" ? onTiltMove : undefined}
               onPointerLeave={onTiltEnd}
             >
@@ -322,7 +444,7 @@ export function ProjectCarousel({
                 onClick={
                   state === "active"
                     ? undefined
-                    : (event) => onSideCardClick(event, index)
+                    : (event) => onSideCardClick(event, index, side)
                 }
               >
                 <CardContent project={project} index={index} sample={sample} />

@@ -14,13 +14,10 @@ export default function ContactPage() {
     <main id="main" className="page-shell">
       <div className="contact-layout">
         <div>
-          <p className="eyebrow">
-            <span className="accent-line" /> A CONVERSATION STARTS HERE
-          </p>
           <h1 className="page-heading">
             Have something
             <br />
-            <em>in mind?</em>
+            in mind?
           </h1>
           <p className="page-lead">
             An idea that needs a little direction. A project that could use a

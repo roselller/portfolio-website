@@ -11,7 +11,6 @@ import {
 import { ProjectCoverTitle } from "@/components/ProjectCoverTitle";
 import { getPosts } from "@/lib/photos";
 import { instagramPostUrl, isPostId, postImages } from "@/lib/photo-posts";
-import { folderDate, workPath } from "@/lib/work-path";
 import { profile } from "@/data/profile";
 
 // Posts come from the content repository: a page is built when first asked for
@@ -64,14 +63,10 @@ export default async function PhotoPostPage({ params }: Props) {
     posts.length > 1 ? posts[(position + 1) % posts.length] : null;
   return (
     <main id="main" className="page-shell photo-post-page">
-      <Link href="/#photos" className="project-back">
-        <ArrowLeft size={15} aria-hidden="true" /> Back to all work
-      </Link>
-      <div className="project-heading-row">
-        <p className="eyebrow work-path">
-          <span className="accent-line" aria-hidden="true" />{" "}
-          {workPath("photography", Number(post.id), folderDate(post.folder))}
-        </p>
+      <div className="project-top-bar">
+        <Link href="/#photos" className="project-back">
+          <ArrowLeft size={15} aria-hidden="true" /> Back to all work
+        </Link>
         {link && (
           <a
             className="text-link"

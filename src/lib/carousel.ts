@@ -31,6 +31,112 @@ export function parkedOffset(offset: number) {
   return Math.max(-PARK_OFFSET, Math.min(PARK_OFFSET, offset));
 }
 
+export type SlideTransition = {
+  /** Starting slot to snap to (with transition disabled) before gliding, or null to glide from current position. */
+  fromOffset: number | null;
+  /** Whether the snap start should also start hidden (opacity 0, parked scale). */
+  fromHidden: boolean;
+  /** Final visual offset for this slide. */
+  toOffset: number;
+  /** True when a hidden slide teleports between park edges with no animation. */
+  instant: boolean;
+};
+
+/**
+ * Plans how every slide moves from `prevActive` to `nextActive` so slides behave
+ * as one continuous ribbon: exiting cards keep moving off the exit edge, entering
+ * cards glide in from staggered incoming slots, and off-screen wraps snap silently.
+ */
+export function planSlideTransitions(
+  prevPositions: readonly number[],
+  prevActive: number,
+  nextActive: number,
+  count: number,
+  explicitStep?: number,
+): SlideTransition[] {
+  if (count <= 0) return [];
+  const prev = ((prevActive % count) + count) % count;
+  const next = ((nextActive % count) + count) % count;
+  const delta =
+    explicitStep !== undefined && explicitStep !== 0
+      ? explicitStep
+      : slideOffset(next, prev, count);
+
+  if (delta === 0) {
+    return Array.from({ length: count }, (_, index) => ({
+      fromOffset: null,
+      fromHidden: false,
+      toOffset:
+        prevPositions[index] ?? parkedOffset(slideOffset(index, next, count)),
+      instant: false,
+    }));
+  }
+
+  const dir = delta > 0 ? 1 : -1;
+
+  return Array.from({ length: count }, (_, index) => {
+    const prevRaw = slideOffset(index, prev, count);
+    const prevState = slideState(prevRaw);
+    const prevPos = prevPositions[index] ?? parkedOffset(prevRaw);
+    const nextRaw = slideOffset(index, next, count);
+    const nextState = slideState(nextRaw);
+    const nextParked = parkedOffset(nextRaw);
+
+    if (prevState === "hidden" && nextState === "hidden") {
+      return {
+        fromOffset: null,
+        fromHidden: false,
+        toOffset: nextParked,
+        instant: prevPos !== nextParked,
+      };
+    }
+
+    if (prevState !== "hidden" && nextState === "hidden") {
+      return {
+        fromOffset: null,
+        fromHidden: false,
+        toOffset: prevPos - delta,
+        instant: false,
+      };
+    }
+
+    if (prevState === "hidden") {
+      const ribbonStart = nextRaw + delta;
+      const start =
+        dir * ribbonStart < PARK_OFFSET ? dir * PARK_OFFSET : ribbonStart;
+      const needsSnap = prevPos !== start;
+      return {
+        fromOffset: needsSnap ? start : null,
+        fromHidden: needsSnap,
+        toOffset: nextRaw,
+        instant: false,
+      };
+    }
+
+    // Both previous and next states are visible ("active" or "side").
+    if (prevPos - nextRaw === delta) {
+      return {
+        fromOffset: null,
+        fromHidden: false,
+        toOffset: nextRaw,
+        instant: false,
+      };
+    }
+
+    // Small loops (2–3 slides): a visible card wrapping to the opposite side
+    // enters cleanly from the incoming edge instead of crossing the center.
+    const ribbonStart = nextRaw + delta;
+    const start =
+      dir * ribbonStart < PARK_OFFSET ? dir * PARK_OFFSET : ribbonStart;
+    return {
+      fromOffset: start,
+      fromHidden: true,
+      toOffset: nextRaw,
+      instant: false,
+    };
+  });
+}
+
 /** The slide `step` places away from `active`, wrapping around the loop. */
 export function stepIndex(active: number, step: number, count: number) {
   if (count <= 0) return 0;

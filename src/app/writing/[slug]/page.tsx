@@ -6,7 +6,6 @@ import { SafeHtml, writingUrl } from "@/components/ProjectReadme";
 import { getWritingBySlug, writingHtml } from "@/lib/writing";
 import { formatWritingDate } from "@/lib/writing-file";
 import { profile } from "@/data/profile";
-import { workPath } from "@/lib/work-path";
 
 // Pieces come from the content repository: a page is built when first asked
 // for and refreshed hourly, so a new piece needs no deploy.
@@ -55,13 +54,6 @@ export default async function WritingPage({ params }: Props) {
       <Link href="/#writing" className="project-back">
         <ArrowLeft size={15} aria-hidden="true" /> Back to all work
       </Link>
-      <div className="project-heading-row">
-        <p className="eyebrow work-path">
-          <span className="accent-line" aria-hidden="true" />{" "}
-          {/* Counted from the oldest, so a new piece does not renumber the others. */}
-          {workPath("writing", writings.length - position, writing.slug)}
-        </p>
-      </div>
       {/* The sheet holds the whole document, as the original file does: its
           title, its byline, then the text. All of it comes from the piece's
           file in the content repository (writing/<slug>.md). */}

@@ -222,11 +222,6 @@ h6,
   align-items: center;
   gap: 12px;
 }
-.accent-line {
-  width: 20px;
-  height: 2px;
-  background: var(--accent-mid);
-}
 .hero {
   position: relative;
   min-height: 900px;
@@ -449,50 +444,6 @@ h6,
   color: var(--bg);
   z-index: 200;
 }
-.intro-section {
-  padding: 110px 8% 120px;
-  border-top: 1px solid var(--line);
-  display: grid;
-  grid-template-columns: minmax(0, 30%) minmax(0, 70%);
-  gap: 0;
-  scroll-margin-top: 30px;
-}
-.intro-side {
-  display: flex;
-  align-items: flex-start;
-  gap: 18px;
-  padding-top: 10px;
-  color: var(--accent-glow);
-}
-.intro-side .eyebrow {
-  padding-top: 7px;
-  font-size: 12px;
-}
-.intro-copy h2 {
-  font-size: clamp(28px, 2.85vw, 42px);
-  letter-spacing: -0.02em;
-  line-height: 1.35;
-  font-weight: 400;
-}
-.intro-copy h2 span {
-  display: block;
-  color: var(--display-muted);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1.1em;
-}
-.intro-copy p {
-  margin: 28px 0 32px;
-  max-width: 58ch;
-  color: var(--muted);
-  line-height: 1.9;
-}
-.intro-actions {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-}
 /* One button for the whole site. The visible face is ::before and the rose
    backlight is ::after, both behind the label, so the ASCII canvas
    (.button-ascii, drawn by ButtonAscii) can sit between them. A background on
@@ -621,8 +572,6 @@ h6,
 /* Characters drift behind these neighbours instead of over their text. A
    button's glow and characters live inside its own stacking context, so any
    text that can sit within about 40px of a button has to be listed here. */
-.intro-actions .text-link,
-.intro-copy :is(h2, p),
 .form-success :is(h2, p),
 .project-brief-heading h2,
 .project-story > div + div,
@@ -749,6 +698,10 @@ h6,
   --carousel-blur: 2px;
   /* Room above and below the cards for their shadow, glow and tilt. */
   --carousel-pad: 36px;
+  /* Shared deceleration curve and duration so position, scale, blur and shadow
+     settle together without overshoot bounce. */
+  --carousel-duration: 0.52s;
+  --carousel-ease: cubic-bezier(0.22, 1, 0.36, 1);
   position: relative;
 }
 /* All cards share one grid cell and are moved by --offset (set per card in
@@ -809,9 +762,9 @@ h6,
   /* A card turns visible at once (so it can take keyboard focus in the same
      frame it is brought forward); it only waits to hide, see below. */
   transition:
-    translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.4s,
+    translate var(--carousel-duration) var(--carousel-ease),
+    scale var(--carousel-duration) var(--carousel-ease),
+    opacity 0.42s var(--carousel-ease),
     visibility 0s;
 }
 .carousel-slide[data-state="active"] {
@@ -832,10 +785,10 @@ h6,
   z-index: 0;
   /* Hides only after it has faded and moved out of sight. */
   transition:
-    translate 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
-    scale 0.4s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.4s,
-    visibility 0.55s;
+    translate var(--carousel-duration) var(--carousel-ease),
+    scale var(--carousel-duration) var(--carousel-ease),
+    opacity 0.38s var(--carousel-ease),
+    visibility 0s var(--carousel-duration);
 }
 .carousel-slide::before {
   content: "";
@@ -846,7 +799,7 @@ h6,
   box-shadow: var(--neumorphic);
   opacity: var(--shadow-opacity);
   pointer-events: none;
-  transition: opacity 0.5s;
+  transition: opacity var(--carousel-duration) var(--carousel-ease);
 }
 .carousel-slide::after {
   content: "";
@@ -893,14 +846,20 @@ h6,
      and characters are not touched. */
   filter: blur(var(--card-blur));
   transition:
-    filter 0.5s,
-    transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+    filter var(--carousel-duration) var(--carousel-ease),
+    transform 0.45s var(--carousel-ease);
 }
 .carousel-slide[data-state="active"] .carousel-card {
   filter: none;
   transform: perspective(1100px)
     rotateX(calc(var(--tilt-y, 0) * var(--carousel-tilt) * -1))
     rotateY(calc(var(--tilt-x, 0) * var(--carousel-tilt)));
+}
+/* Track the pointer crisply while hovering, then settle smoothly on leave. */
+.carousel-slide[data-state="active"][data-tilting="on"] .carousel-card {
+  transition:
+    filter var(--carousel-duration) var(--carousel-ease),
+    transform 0.12s ease-out;
 }
 .carousel-card:focus-visible {
   outline: 2px solid var(--accent-glow);
@@ -1103,13 +1062,7 @@ h6,
   letter-spacing: -0.03em;
   line-height: 1.1;
   font-weight: 500;
-  margin-top: 26px;
-}
-.page-heading em {
-  letter-spacing: -0.015em;
-  color: var(--display-muted);
-  font-family: var(--font-display);
-  font-weight: 400;
+  margin-top: 0;
 }
 .page-lead {
   color: var(--muted);
@@ -1161,15 +1114,11 @@ h2.section-label {
   transform: rotate(2deg);
   translate: var(--note-shift-x) var(--note-shift-y);
 }
-/* On a wide screen the text column is taller than the card. The card sits at
-   the bottom of that row, and the shift lifts it by a line and a half of the
-   lead paragraph (16px x 1.9 per line), so its bottom edge is level with the
-   second-to-last line of the last paragraph however the text above wraps. At
-   1100px and below the card is nearly as tall as the text, so it keeps its
-   place. */
+/* On a wide screen the card aligns its bottom with the end of the bio column
+   without lifting the polaroid too close to the floating header. */
 @media (min-width: 1101px) {
   .about-note {
-    --note-shift-y: calc(-1.5 * 1.9 * 16px);
+    --note-shift-y: 0px;
     align-self: end;
   }
 }
@@ -1348,44 +1297,6 @@ h2.section-label {
 }
 .timeline-body li + li {
   margin-top: 4px;
-}
-/* The closing card is as wide as the header. The text above it is inset from
-   the card the way the page's side padding used to place it (8% of the page, or
-   5.5% up to 1100px, at most 1344px wide); on phones that is the same width as
-   the card, 1% narrower than before. */
-.page-shell.about-page {
-  max-width: none;
-  padding-inline: var(--page-gutter);
-}
-.about-body {
-  width: calc(100% * 0.84 / 0.94);
-  max-width: 1344px;
-  margin-inline: auto;
-}
-.about-cta {
-  margin-top: 100px;
-  padding: 64px 5.3%;
-  border-radius: 16px;
-}
-@media (max-width: 1100px) {
-  .about-body {
-    width: calc(100% * 0.89 / 0.94);
-  }
-}
-@media (max-width: 899px) {
-  .about-body {
-    width: 100%;
-  }
-}
-.about-cta h2 {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-weight: 400;
-  font-size: clamp(30px, 3.2vw, 46px);
-  letter-spacing: -0.01em;
-}
-.about-cta .intro-actions {
-  margin-top: 32px;
 }
 .contact-layout {
   display: grid;
@@ -1572,7 +1483,18 @@ h2.section-label {
   align-items: center;
   font-size: 14px;
   color: var(--muted);
-  margin-bottom: 48px;
+  margin-bottom: 32px;
+}
+.project-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  margin-bottom: 32px;
+}
+.project-top-bar .project-back {
+  margin-bottom: 0;
 }
 .project-heading-row {
   display: flex;
@@ -1581,7 +1503,7 @@ h2.section-label {
   gap: 32px;
 }
 .project-heading-row .page-heading {
-  margin-top: 18px;
+  margin-top: 0;
 }
 .project-summary {
   display: flex;
@@ -1605,7 +1527,7 @@ h2.section-label {
   --project-visual-padding: clamp(20px, 3vw, 30px);
   position: relative;
   padding: 72px var(--project-visual-padding);
-  margin-top: 48px;
+  margin-top: 0;
   border-radius: 16px;
   min-height: 370px;
   overflow: hidden;
@@ -1618,6 +1540,9 @@ h2.section-label {
   align-items: center;
   justify-content: center;
   flex-direction: column;
+}
+.project-heading-row + .project-visual {
+  margin-top: 32px;
 }
 .project-visual > img {
   object-fit: cover;
@@ -1777,15 +1702,6 @@ h2.section-label {
   .hero {
     min-height: 820px;
   }
-  .intro-section {
-    grid-template-columns: 25% 75%;
-    padding-left: 5.5%;
-    padding-right: 5.5%;
-  }
-  .intro-side {
-    flex-direction: column;
-    gap: 8px;
-  }
   .page-shell {
     padding-left: 5.5%;
     padding-right: 5.5%;
@@ -1850,25 +1766,6 @@ h2.section-label {
   }
   .hero-list .scene-stage {
     height: auto;
-  }
-  .intro-section {
-    padding: 75px 6%;
-    grid-template-columns: 1fr;
-    gap: 30px;
-  }
-  .intro-side {
-    flex-direction: row;
-    align-items: center;
-    gap: 13px;
-  }
-  .intro-side .eyebrow {
-    padding-top: 0;
-  }
-  .intro-copy h2 {
-    font-size: clamp(28px, 4.3vw, 38px);
-  }
-  .intro-copy p {
-    font-size: 16px;
   }
   .site-footer > p {
     text-align: left;
@@ -1947,15 +1844,6 @@ h2.section-label {
   .scene-instruction {
     max-width: 23ch;
   }
-  .intro-actions {
-    align-items: stretch;
-  }
-  .intro-actions .button {
-    width: 100%;
-  }
-  .intro-actions .text-link {
-    margin: 8px auto 0;
-  }
   .site-footer {
     text-align: center;
     grid-template-columns: 1fr;
@@ -2020,13 +1908,6 @@ h2.section-label {
   .timeline-body {
     padding-left: 18px;
   }
-  .about-cta {
-    margin-top: 60px;
-    padding: 40px 20px;
-  }
-  .about-cta h2 {
-    font-size: 30px;
-  }
   .contact-form {
     padding: 25px 20px;
   }
@@ -2056,7 +1937,9 @@ h2.section-label {
   }
   .project-visual {
     min-height: 280px;
-    margin-top: 30px;
+  }
+  .project-heading-row + .project-visual {
+    margin-top: 24px;
   }
   .project-visual-word {
     font-size: 54px;
@@ -2128,35 +2011,6 @@ h2.section-label {
   bottom: auto;
   right: 24px;
 }
-/* The context card closes the Work page. */
-.work-context .intro-section {
-  position: relative;
-  z-index: 3;
-  align-self: end;
-  gap: 24px;
-}
-.work-context .intro-section.neu-card {
-  grid-column: 1 / -1;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  padding: 48px 5%;
-  grid-template-columns: minmax(0, 30fr) minmax(0, 70fr);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  background: var(--panel);
-  box-shadow: var(--neumorphic);
-}
-.work-context .intro-side {
-  flex-direction: row;
-  gap: 12px;
-}
-.work-context .intro-copy h2 {
-  font-size: clamp(26px, 2.4vw, 36px);
-}
-.work-context .intro-copy p {
-  font-size: 15px;
-}
 @media (max-width: 899px) {
   .hero:not(.hero-list) {
     min-height: 0;
@@ -2177,18 +2031,11 @@ h2.section-label {
     width: 100%;
     left: 0;
   }
-  .work-context .intro-section.neu-card {
-    padding: 32px 20px;
-    grid-template-columns: 1fr;
-  }
-  .work-context .intro-copy h2 {
-    font-size: clamp(28px, 4.3vw, 38px);
-  }
 }
-/* Phones: the context card rises over the foot of the signpost pole, as on
-   desktop. The pole's foot sits 32px above the stage bottom and its height
-   grows with the zoom, which grows with the screen width. (The pole box and
-   canvas heights for phones are set together further down.) */
+/* Phones: the photo and writing window rises over the foot of the signpost
+   pole, as on desktop. The pole's foot sits 32px above the stage bottom and
+   its height grows with the zoom, which grows with the screen width. (The pole
+   box and canvas heights for phones are set together further down.) */
 @media (max-width: 599px) {
   .hero:not(.hero-list) .hero-work {
     margin-bottom: calc(-1 * (32px + 12vw));
@@ -2203,12 +2050,12 @@ h2.section-label {
   }
 }
 
-/* The large diagonal sculpture continues behind the lower-page introduction. */
+/* The large diagonal sculpture continues behind the photo and writing window. */
 @media (min-width: 900px) {
   .hero:not(.hero-list) .hero-work {
     left: 0;
   }
-  /* Sit low enough that the card hides the foot of the signpost pole. */
+  /* Sit low enough that the window hides the foot of the signpost pole. */
   .hero:not(.hero-list) {
     padding-bottom: 20px;
   }
@@ -2313,45 +2160,15 @@ body {
   }
 }
 /* Phones: the pole box is 16vw taller than the signpost, which leaves bare pole
-   under the last sign before the context card starts (the pole follows the
-   box's height). The canvas gets exactly the same height and is not capped by
-   the screen height: a canvas shorter than the box makes the fit code count
-   scroll drift and shrink the outer signs on short screens. One selector list
-   keeps the two equal, and it sits after the 899px rules so it wins. */
+   under the last sign before the photo and writing window starts (the pole
+   follows the box's height). The canvas gets exactly the same height and is not
+   capped by the screen height: a canvas shorter than the box makes the fit code
+   count scroll drift and shrink the outer signs on short screens. One selector
+   list keeps the two equal, and it sits after the 899px rules so it wins. */
 @media (max-width: 599px) {
   .hero:not(.hero-list) .hero-work,
   .hero:not(.hero-list) .scene-stage {
     height: calc(var(--signpost-height) + 16vw);
-  }
-}
-
-/* Shared sizing keeps both intro actions on the same text and icon baseline. */
-.work-context .intro-actions {
-  flex-direction: row;
-  align-items: center;
-  gap: 16px;
-}
-.work-context .intro-actions > a {
-  margin: 0;
-  justify-content: center;
-  white-space: nowrap;
-}
-.work-context .intro-actions > .text-link {
-  min-height: 53px;
-  padding: 14px 20px;
-  gap: 12px;
-  line-height: 1.5;
-}
-.work-context .intro-actions > a svg {
-  width: 17px;
-  height: 17px;
-  flex-shrink: 0;
-}
-@media (max-width: 599px) {
-  .work-context .intro-actions > a {
-    width: 100%;
-    white-space: normal;
-    text-align: center;
   }
 }
 
@@ -2469,9 +2286,8 @@ body {
 }
 
 /* 3D view: the window rises over the foot of the signpost pole, which hides
-   behind it (the context card used to sit here). The overlap is what the card
-   covered: 420px from 900px up, and the hero's own 90px bottom padding below
-   that (so the window starts where the card did). */
+   behind it (420px overlap from 900px up, and the hero's own 90px bottom
+   padding below that). */
 .hero:not(.hero-list) + .photo-scene {
   position: relative;
   z-index: 36;
@@ -2484,12 +2300,8 @@ body {
   }
 }
 
-/* The context card closes the Work page. */
-.work-context {
-  padding: 48px var(--page-gutter);
-}
-/* Scene two: the photo posts as folders in a file-browser window. The window
-   is a card with the same side gutter as the header and the context card.
+/* Scene two: the photo posts and writing pieces inside a file-browser window.
+   The window shares the header card's side gutter and closes the Work page.
    Each folder is drawn in three layers (back, photos, front), so its photos
    rise out from inside it under the pointer. One value to turn per strength:
    --folder-size (the icon's width), --preview-rise (how far the photos come
@@ -2500,7 +2312,7 @@ body {
   --preview-spread: 1;
   --folder-back: color-mix(in srgb, var(--text) 42%, var(--panel));
   --folder-front: color-mix(in srgb, var(--text) 30%, var(--panel));
-  padding: 48px var(--page-gutter) 0;
+  padding: 48px var(--page-gutter) 56px;
 }
 .finder {
   min-height: 340px;
@@ -2852,7 +2664,7 @@ body {
    (--panel, --text, --muted, --line) in light and dark mode alike. */
 .writing-article {
   max-width: 860px;
-  margin: 40px auto 0;
+  margin: 0 auto;
 }
 .writing-paper {
   padding: clamp(28px, 7vw, 88px) clamp(22px, 7vw, 88px);
@@ -2937,15 +2749,7 @@ body {
   max-width: 1180px;
   margin-inline: auto;
 }
-
-/* The folder-style path at the top of a Work sub-page (~/PROJECTS/01_name/):
-   kept in its own case, so it reads like a path. */
-.eyebrow.work-path {
-  letter-spacing: 0.06em;
-  overflow-wrap: anywhere;
-}
-/* Path on the left, link on the right; phones stack them (see the 600px
-   rules), so this only applies above that. */
+/* Project detail heading row wraps cleanly above phone widths. */
 @media (min-width: 601px) {
   .project-heading-row {
     flex-wrap: wrap;
