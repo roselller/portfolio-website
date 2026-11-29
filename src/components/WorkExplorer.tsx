@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
 } from "react";
 import Link from "next/link";
-import { ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { profile } from "@/data/profile";
 import { siteCopy } from "@/data/site-copy";
 import { arrivedByHistory } from "@/lib/history-marker";
@@ -141,11 +141,6 @@ export function WorkExplorer({
       <span id="writing" className="finder-anchor" />
       <div className="finder neu-card">
         <header className="finder-bar">
-          {/* Window dressing only: there is nowhere to go back to. */}
-          <span className="finder-nav" aria-hidden="true">
-            <ChevronLeft size={18} />
-            <ChevronRight size={18} />
-          </span>
           <h2 id={`${id}-title`} className="finder-title">
             {active.windowTitle}
           </h2>

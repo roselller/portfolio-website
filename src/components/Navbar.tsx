@@ -7,7 +7,6 @@ import { usePathname } from "next/navigation";
 import { ArrowUpRight, Box, List } from "lucide-react";
 import { profile } from "@/data/profile";
 import { siteCopy } from "@/data/site-copy";
-import { GlassPanel } from "./ui/GlassPanel";
 import { useProjectView } from "./ProjectViewProvider";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -90,17 +89,17 @@ export function Navbar() {
         { left: `${left}px`, right: `${right}px` },
         { left: "0px", right: "0px" },
       ],
-      { duration: PILL_SLIDE_MS, easing: "cubic-bezier(0.2, 0.8, 0.2, 1)" },
+      { duration: PILL_SLIDE_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
     );
   }, [activeHref, reduced]);
 
   return (
-    <header className="site-header neu-card">
+    <header className="site-header glass-panel">
       <Link href="/" className="wordmark" aria-label={`${profile.name}, home`}>
         {profile.initials}
         <span aria-hidden="true">.</span>
       </Link>
-      <GlassPanel className="nav-shell">
+      <div className="nav-shell">
         <nav ref={nav} className="main-nav" aria-label="Main navigation">
           {siteCopy.navigation.map(({ href, label }) => (
             <Link
@@ -115,7 +114,7 @@ export function Navbar() {
             </Link>
           ))}
         </nav>
-      </GlassPanel>
+      </div>
       <div className="header-actions">
         {pathname === "/" && (
           <ProjectViewSwitch className="project-view-inline" />

@@ -71,7 +71,7 @@ button:disabled {
 }
 :focus-visible {
   outline: 2px solid var(--accent-glow);
-  outline-offset: 6px;
+  outline-offset: 3px;
 }
 h1,
 h2,
@@ -92,8 +92,42 @@ h6,
 .project-visual-word {
   font-family: var(--font-heading);
 }
-/* A floating card (.neu-card gives it the surface, border, shadow and radius).
-   Its side gutter lines up with the Work page's cards and window. */
+/* Shared Liquid Glass material for the floating navbar and all card surfaces. */
+.glass-panel,
+.neu-card,
+.project-visual,
+.writing-paper,
+.accessible-projects:focus-within {
+  position: relative;
+  isolation: isolate;
+  background: var(--chrome-bg);
+  border: 1px solid var(--chrome-border);
+  box-shadow: var(--chrome-shadow);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+}
+.glass-panel::before,
+.neu-card::before,
+.project-visual::before,
+.writing-paper::before,
+.accessible-projects:focus-within::before,
+.carousel-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--chrome-specular) 38%, transparent),
+    transparent 48%,
+    color-mix(in srgb, var(--chrome-specular) 14%, transparent)
+  );
+  filter: url(#glass-refraction);
+}
+/* Floating Liquid Glass bar (.glass-panel supplies the frosted fill, rim and
+   shadow). Its side gutter lines up with the Work page's cards and window. */
 .site-header {
   --header-gutter: var(--page-gutter);
   position: fixed;
@@ -105,7 +139,8 @@ h6,
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
   gap: 24px;
-  padding: 12px clamp(14px, 2vw, 28px);
+  padding: 10px clamp(14px, 2vw, 24px);
+  border-radius: var(--radius-chrome);
 }
 .wordmark {
   justify-self: start;
@@ -117,48 +152,34 @@ h6,
 .wordmark span {
   color: var(--accent-mid);
 }
-.glass-panel {
-  position: relative;
-  isolation: isolate;
-  background: linear-gradient(135deg, var(--glass-start), var(--glass-end));
-  border: 1px solid var(--line);
-  box-shadow:
-    inset 0 1px 0 #ffffff0e,
-    0 8px 28px #0003;
-  backdrop-filter: blur(22px) saturate(130%);
-  -webkit-backdrop-filter: blur(22px) saturate(130%);
-}
-.glass-panel::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  z-index: -1;
-  background: linear-gradient(155deg, #ffffff0a, transparent 50%, #ffffff03);
-  filter: url(#glass-refraction);
-}
 .nav-shell {
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
+  background: var(--chrome-well);
+  border: 1px solid var(--line);
 }
 .main-nav {
   display: flex;
   gap: 4px;
-  padding: 5px;
-  border-radius: 30px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
 }
 .main-nav a {
   position: relative;
   isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
   font-size: 14px;
   font-weight: 500;
   color: var(--muted);
-  background: var(--glass-end);
-  padding: 9px 23px;
-  border-radius: 24px;
+  background: transparent;
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
   transition:
     color 0.2s,
-    background 0.2s;
+    background 0.2s,
+    scale 0.16s var(--ease-apple);
 }
 .main-nav a[aria-current] {
   color: var(--text);
@@ -171,10 +192,8 @@ h6,
   inset: 0;
   border-radius: inherit;
   z-index: -1;
-  background: var(--control-active);
-  box-shadow:
-    0 2px 6px #0003,
-    inset 0 1px 0 #ffffff0d;
+  background: var(--pill-active);
+  box-shadow: var(--pill-shadow);
 }
 .header-actions {
   display: flex;
@@ -195,22 +214,29 @@ h6,
   height: 44px;
   flex-shrink: 0;
   color: var(--text);
-  background: var(--glass-end);
+  background: var(--chrome-well);
   border: 1px solid var(--line);
-  border-radius: 50%;
+  border-radius: var(--radius-pill);
   transition:
     background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    scale 0.16s var(--ease-apple);
 }
-/* One hover for the theme switch, the nav links and the view switch: the icon
-   or text turns rose and the fill moves from --glass-end to --panel-hover. */
+/* Shared hover and tactile press feedback for header and segmented controls. */
 @media (hover: hover) {
   .theme-toggle:hover,
-  .main-nav a:hover,
+  .main-nav a:not([aria-current]):hover,
   .view-toggle button:not(:disabled, [aria-pressed="true"]):hover {
     color: var(--accent-glow);
     background: var(--panel-hover);
   }
+}
+.theme-toggle:active,
+.social-button:active,
+.main-nav a:active,
+.finder-tab:active,
+.view-toggle button:not(:disabled, [aria-pressed="true"]):active {
+  scale: 0.96;
 }
 .eyebrow {
   font-family: var(--font-label);
@@ -340,9 +366,9 @@ h6,
 }
 .view-toggle {
   display: flex;
-  background: var(--panel);
+  background: var(--chrome-well);
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   padding: 3px;
   gap: 2px;
 }
@@ -351,27 +377,26 @@ h6,
   place-items: center;
   color: var(--muted);
   border: 0;
-  background: var(--glass-end);
-  width: 40px;
-  height: 36px;
-  border-radius: 999px;
+  background: transparent;
+  width: 42px;
+  height: 40px;
+  border-radius: var(--radius-pill);
   transition:
     color 0.2s,
-    background 0.2s;
+    background 0.2s,
+    scale 0.16s var(--ease-apple);
 }
 .view-toggle button[aria-pressed="true"] {
   cursor: default;
   pointer-events: none;
-  background: var(--control-active);
+  background: var(--pill-active);
   color: var(--text);
-  box-shadow:
-    1px 2px 5px #0003,
-    inset 0 1px 0 #ffffff12;
+  box-shadow: var(--pill-shadow);
 }
 .accessible-projects a:focus-visible {
   background: #fb71850d;
   color: var(--accent-glow);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 .scene-loading {
   display: flex;
@@ -418,10 +443,7 @@ h6,
   clip-path: none;
   white-space: normal;
   padding: 24px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  box-shadow: var(--neumorphic);
+  border-radius: var(--radius-lg);
 }
 .accessible-projects a {
   display: block;
@@ -470,7 +492,7 @@ h6,
   font-weight: 600;
   line-height: 1.5;
   padding: 15px 23px;
-  border-radius: 9px;
+  border-radius: var(--radius-md);
   border: 1px solid transparent;
   background: transparent;
   color: var(--button-fg);
@@ -483,7 +505,7 @@ h6,
   translate: 0 var(--lift);
   scale: var(--pop);
   transition:
-    translate 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+    translate 0.28s var(--ease-apple),
     scale 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
     box-shadow 0.3s,
     color 0.2s;
@@ -515,7 +537,7 @@ h6,
   position: absolute;
   inset: -1px;
   z-index: -3;
-  border-radius: 10px;
+  border-radius: inherit;
   /* A halo that traces the button's whole outline and fades to clear about
      18px out. Only the shadow shows; the face covers the middle. */
   box-shadow: 0 0 16px 2px var(--button-glow);
@@ -573,8 +595,6 @@ h6,
    button's glow and characters live inside its own stacking context, so any
    text that can sit within about 40px of a button has to be listed here. */
 .form-success :is(h2, p),
-.project-brief-heading h2,
-.project-story > div + div,
 .not-found :is(h1, p),
 .form-field,
 .form-note,
@@ -583,10 +603,7 @@ h6,
   z-index: 1;
 }
 .neu-card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  box-shadow: var(--neumorphic);
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
 }
 .site-footer {
   margin: 0 5.5%;
@@ -612,12 +629,14 @@ h6,
 .footer-links {
   display: flex;
   justify-content: center;
-  gap: 28px;
+  gap: 20px;
 }
 .footer-links a {
   display: inline-flex;
   gap: 8px;
   align-items: center;
+  min-height: 44px;
+  padding-inline: 4px;
 }
 .site-footer > p {
   text-align: right;
@@ -641,8 +660,11 @@ h6,
 }
 .project-card:hover,
 .project-card:focus-visible {
-  border-color: #fb71854d;
-  background: var(--panel-hover);
+  border-color: color-mix(
+    in srgb,
+    var(--accent-glow) 45%,
+    var(--chrome-border)
+  );
 }
 .project-card-number {
   font-family: var(--font-label);
@@ -678,10 +700,10 @@ h6,
   display: inline-flex;
   font-size: 12px;
   color: var(--muted);
-  background: #ffffff04;
+  background: var(--chrome-well);
   padding: 5px 10px;
   border: 1px solid var(--line);
-  border-radius: 5px;
+  border-radius: var(--radius-sm);
 }
 .project-card .tag-list {
   margin-top: 20px;
@@ -701,12 +723,19 @@ h6,
   /* Shared deceleration curve and duration so position, scale, blur and shadow
      settle together without overshoot bounce. */
   --carousel-duration: 0.52s;
-  --carousel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --carousel-ease: var(--ease-apple);
   position: relative;
+}
+@property --edge-fade {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
 }
 /* All cards share one grid cell and are moved by --offset (set per card in
    ProjectCarousel). The track clips sideways so the side cards stay inside the
-   column; the padding above and below leaves room for glow and tilt. */
+   column; the padding above and below leaves room for glow and tilt. The side
+   cards carry their own edge-fade masks (below) rather than masking the track
+   itself, so the active Liquid Glass card can blur the shader behind it. */
 .carousel-track {
   display: grid;
   /* Exactly the container's width: otherwise the column grows to fit the
@@ -717,24 +746,6 @@ h6,
   padding: var(--carousel-pad) 0;
   overflow-x: clip;
   touch-action: pan-y;
-  /* The side cards fade to nothing towards the track's edge, so they never end
-     in a hard cut. The fade runs over the strip between the edge and the gap
-     beside the focused card (--carousel-edge), so the focused card, its shadow
-     and its glow stay untouched. The mask is on the track, so a card fades by
-     where it is, including while it slides in and out. */
-  --carousel-edge: max(
-    calc((100% - var(--carousel-card-width)) / 2 - var(--carousel-gap)),
-    24px
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0,
-    rgb(0 0 0 / 0.3) calc(var(--carousel-edge) * 0.5),
-    #000 var(--carousel-edge),
-    #000 calc(100% - var(--carousel-edge)),
-    rgb(0 0 0 / 0.3) calc(100% - var(--carousel-edge) * 0.5),
-    transparent 100%
-  );
 }
 /* The slide carries position, lift and glow, like .button does, so the
    position (translate/scale) never fights the focused card's tilt (transform).
@@ -743,6 +754,7 @@ h6,
   --button-glow: var(--accent-glow);
   --ascii-spread: 40px;
   --state-scale: 1;
+  --edge-fade: 1;
   --lift: 0px;
   --pop: 1;
   --glow: 0;
@@ -750,7 +762,6 @@ h6,
   --shadow-opacity: 0;
   grid-area: 1 / 1;
   position: relative;
-  isolation: isolate;
   z-index: 1;
   width: var(--carousel-card-width);
   translate: calc(
@@ -764,21 +775,25 @@ h6,
   transition:
     translate var(--carousel-duration) var(--carousel-ease),
     scale var(--carousel-duration) var(--carousel-ease),
+    --edge-fade var(--carousel-duration) var(--carousel-ease),
     opacity 0.42s var(--carousel-ease),
     visibility 0s;
 }
 .carousel-slide[data-state="active"] {
   --state-scale: 1;
+  --edge-fade: 1;
   --card-blur: 0px;
   --shadow-opacity: 1;
   z-index: 2;
 }
 .carousel-slide[data-state="side"] {
   --state-scale: var(--carousel-side-scale);
+  --edge-fade: 0;
 }
 /* Cards further away wait out of sight just past the side cards. */
 .carousel-slide[data-state="hidden"] {
   --state-scale: 0.8;
+  --edge-fade: 0;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -787,16 +802,33 @@ h6,
   transition:
     translate var(--carousel-duration) var(--carousel-ease),
     scale var(--carousel-duration) var(--carousel-ease),
+    --edge-fade var(--carousel-duration) var(--carousel-ease),
     opacity 0.38s var(--carousel-ease),
     visibility 0s var(--carousel-duration);
+}
+.carousel-slide[data-side="left"] {
+  mask-image: linear-gradient(
+    to right,
+    rgb(0 0 0 / var(--edge-fade)) 82%,
+    rgb(0 0 0 / calc(0.32 + 0.68 * var(--edge-fade))) 91%,
+    #000 100%
+  );
+}
+.carousel-slide[data-side="right"] {
+  mask-image: linear-gradient(
+    to left,
+    rgb(0 0 0 / var(--edge-fade)) 82%,
+    rgb(0 0 0 / calc(0.32 + 0.68 * var(--edge-fade))) 91%,
+    #000 100%
+  );
 }
 .carousel-slide::before {
   content: "";
   position: absolute;
   inset: 0;
   z-index: -4;
-  border-radius: 16px;
-  box-shadow: var(--neumorphic);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--chrome-shadow);
   opacity: var(--shadow-opacity);
   pointer-events: none;
   transition: opacity var(--carousel-duration) var(--carousel-ease);
@@ -806,7 +838,7 @@ h6,
   position: absolute;
   inset: 0;
   z-index: -3;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   /* The same halo as .button::after, tracing the card's whole outline. */
   box-shadow: 0 0 16px 2px var(--button-glow);
   opacity: calc(var(--glow) * 0.8);
@@ -827,6 +859,7 @@ h6,
 }
 .carousel-card {
   position: relative;
+  isolation: isolate;
   z-index: 0;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -835,11 +868,12 @@ h6,
      minimum width by the ratio and push the card out of its slide. */
   aspect-ratio: 7 / 4;
   padding: clamp(18px, 2.2vw, 28px);
-  border-radius: 16px;
-  border: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse at 70% 10%, var(--glass-start), transparent 65%),
-    var(--panel);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--chrome-border);
+  background: var(--chrome-bg);
+  box-shadow: inset 0 1px 0 var(--chrome-specular);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
   color: inherit;
   text-decoration: none;
   /* The side cards blur a little. The blur is on the face only, so the glow
@@ -860,10 +894,6 @@ h6,
   transition:
     filter var(--carousel-duration) var(--carousel-ease),
     transform 0.12s ease-out;
-}
-.carousel-card:focus-visible {
-  outline: 2px solid var(--accent-glow);
-  outline-offset: 3px;
 }
 .carousel-card-number {
   grid-column: 1;
@@ -923,14 +953,14 @@ h6,
   z-index: 3;
   display: flex;
   justify-content: center;
-  gap: 2px;
-  margin-top: -8px;
+  gap: 0;
+  margin-top: -18px;
 }
 .carousel-dot {
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 44px;
   padding: 0;
   border: 0;
   background: none;
@@ -944,10 +974,13 @@ h6,
   background: color-mix(in srgb, var(--muted) 45%, transparent);
   transition:
     background-color 0.3s,
-    scale 0.3s;
+    scale 0.3s var(--ease-apple);
 }
 .carousel-dot:hover::before {
   background: var(--muted);
+}
+.carousel-dot:active::before {
+  scale: 0.88;
 }
 .carousel-dot[aria-current="true"]::before {
   background: var(--accent-glow);
@@ -955,8 +988,8 @@ h6,
 }
 .carousel-dot:focus-visible {
   outline: 2px solid var(--accent-glow);
-  outline-offset: -2px;
-  border-radius: 50%;
+  outline-offset: -6px;
+  border-radius: var(--radius-pill);
 }
 @media (prefers-reduced-motion: reduce) {
   .carousel-slide,
@@ -984,6 +1017,22 @@ h6,
   }
   .carousel-card .project-visual-word {
     font-size: 40px;
+  }
+  .carousel-slide[data-side="left"] {
+    mask-image: linear-gradient(
+      to right,
+      rgb(0 0 0 / var(--edge-fade)) 88%,
+      rgb(0 0 0 / calc(0.35 + 0.65 * var(--edge-fade))) 94%,
+      #000 100%
+    );
+  }
+  .carousel-slide[data-side="right"] {
+    mask-image: linear-gradient(
+      to left,
+      rgb(0 0 0 / var(--edge-fade)) 88%,
+      rgb(0 0 0 / calc(0.35 + 0.65 * var(--edge-fade))) 94%,
+      #000 100%
+    );
   }
 }
 .hero-list {
@@ -1014,14 +1063,12 @@ h6,
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 32px;
+  min-height: 44px;
   color: var(--text);
   transition: color 0.2s;
 }
 .scene-meta-link:focus-visible {
-  outline: 2px solid var(--accent-glow);
-  outline-offset: 3px;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
 }
 @media (hover: hover) {
   .scene-meta-link:hover {
@@ -1267,7 +1314,7 @@ h2.section-label {
   flex-shrink: 0;
   width: 32px;
   height: 32px;
-  border-radius: 7px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--line);
   background: #fff;
 }
@@ -1334,12 +1381,13 @@ h2.section-label {
   width: 44px;
   height: 44px;
   color: var(--text);
-  background: var(--glass-end);
+  background: var(--chrome-well);
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   transition:
     background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    scale 0.16s var(--ease-apple);
 }
 .social-button:hover {
   color: var(--accent-glow);
@@ -1361,7 +1409,7 @@ h2.section-label {
   display: block;
   width: 100%;
   border: 1px solid var(--line);
-  border-radius: 7px;
+  border-radius: var(--radius-md);
   background: var(--input-bg);
   box-shadow: var(--inset);
   color: var(--text);
@@ -1454,7 +1502,7 @@ h2.section-label {
   padding: 14px 17px;
   border: 1px solid #fb71853d;
   background: #9f123912;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   margin-bottom: 20px;
 }
 .form-success {
@@ -1481,9 +1529,10 @@ h2.section-label {
   display: inline-flex;
   gap: 10px;
   align-items: center;
+  min-height: 44px;
   font-size: 14px;
   color: var(--muted);
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .project-top-bar {
   display: flex;
@@ -1491,10 +1540,31 @@ h2.section-label {
   align-items: center;
   flex-wrap: wrap;
   gap: 16px 24px;
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .project-top-bar .project-back {
   margin-bottom: 0;
+}
+.project-top-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.project-top-bar .text-link {
+  position: relative;
+  min-height: 44px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.project-top-bar .text-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: var(--line);
 }
 .project-heading-row {
   display: flex;
@@ -1525,17 +1595,11 @@ h2.section-label {
 }
 .project-visual {
   --project-visual-padding: clamp(20px, 3vw, 30px);
-  position: relative;
   padding: 72px var(--project-visual-padding);
   margin-top: 0;
-  border-radius: 16px;
+  border-radius: var(--radius-lg);
   min-height: 370px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  background:
-    radial-gradient(ellipse at 70% 10%, var(--glass-start), transparent 65%),
-    var(--panel);
-  box-shadow: var(--neumorphic);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1588,17 +1652,30 @@ h2.section-label {
   letter-spacing: 0.16em;
   color: var(--muted);
 }
+.project-visual-description {
+  max-width: 52ch;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.project-visual-tags {
+  position: absolute;
+  top: var(--project-visual-padding);
+  left: var(--project-visual-padding);
+  max-width: calc(100% - 2 * var(--project-visual-padding) - 52px);
+}
 .project-visual-symbol {
   position: absolute;
   top: var(--project-visual-padding);
   right: var(--project-visual-padding);
   color: var(--accent-glow);
 }
+.project-visual + .project-directions {
+  margin-top: 48px;
+}
 .project-story {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
-  gap: 40px;
-  margin: 70px 0;
+  margin: 64px auto;
 }
 .project-story h2 {
   font-size: 25px;
@@ -1609,20 +1686,6 @@ h2.section-label {
   margin-bottom: 22px;
   color: var(--muted);
   line-height: 1.9;
-}
-.project-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 16px;
-  margin-top: 22px;
-  align-items: flex-start;
-  flex-direction: column;
-}
-.project-links .button {
-  max-width: 100%;
-}
-.project-links svg {
-  flex-shrink: 0;
 }
 .concept-note {
   font-size: 12px;
@@ -1725,6 +1788,10 @@ h2.section-label {
   .header-cta {
     display: none;
   }
+  .view-toggle button {
+    width: 44px;
+    height: 44px;
+  }
   .hero:not(.hero-list) .hero-work {
     position: relative;
     inset: auto;
@@ -1800,6 +1867,9 @@ h2.section-label {
   }
 }
 @media (max-width: 600px) {
+  :root {
+    --radius-chrome: 24px;
+  }
   .site-header {
     top: 8px;
     padding: 8px 10px;
@@ -1812,19 +1882,17 @@ h2.section-label {
   }
   .main-nav {
     gap: 0;
+    padding: 3px;
   }
   .main-nav a {
     position: relative;
     isolation: isolate;
+    min-height: 44px;
     font-size: 12px;
-    padding: 10px 9px;
+    padding: 0 10px;
   }
   .header-actions {
     gap: 0;
-  }
-  .theme-toggle {
-    width: 38px;
-    height: 38px;
   }
   .hero {
     padding-top: 125px;
@@ -1945,9 +2013,7 @@ h2.section-label {
     font-size: 54px;
   }
   .project-story {
-    grid-template-columns: 1fr;
-    gap: 25px;
-    margin: 45px 0;
+    margin: 45px auto;
   }
   .project-directions {
     padding: 32px 20px;
@@ -1969,6 +2035,19 @@ h2.section-label {
     font-size: 20px;
   }
 }
+@media (pointer: coarse) {
+  .main-nav a {
+    min-height: 44px;
+  }
+  .view-toggle button {
+    width: 44px;
+    height: 44px;
+  }
+  .carousel-dot {
+    width: 44px;
+    height: 44px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1979,6 +2058,35 @@ h2.section-label {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .theme-toggle:active,
+  .social-button:active,
+  .main-nav a:active,
+  .finder-tab:active,
+  .view-toggle button:active,
+  .carousel-dot:active::before {
+    scale: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .neu-card,
+  .project-visual,
+  .writing-paper,
+  .carousel-card,
+  .accessible-projects:focus-within {
+    background: var(--panel);
+    border-color: var(--line);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .glass-panel::before,
+  .neu-card::before,
+  .project-visual::before,
+  .writing-paper::before,
+  .carousel-card::before,
+  .accessible-projects:focus-within::before {
+    display: none;
   }
 }
 
@@ -2042,6 +2150,10 @@ h2.section-label {
   }
 }
 @media (max-width: 380px) {
+  .site-header {
+    padding: 8px;
+    gap: 6px;
+  }
   .main-nav a {
     padding-inline: 6px;
   }
@@ -2066,11 +2178,12 @@ h2.section-label {
   }
 }
 
-/* Isolate the canvas below copy, including during sticky-layer compositing. */
-.hero {
+/* Isolate the 3D signpost canvas below copy during sticky-layer compositing,
+   while letting card mode's Liquid Glass cards blur the shader behind them. */
+.hero:not(.hero-list) {
   isolation: isolate;
 }
-.hero .hero-work {
+.hero:not(.hero-list) .hero-work {
   z-index: 0;
   isolation: isolate;
 }
@@ -2173,9 +2286,6 @@ body {
 }
 
 /* Repository briefs use the same typography and theme as the reference. */
-.project-story > div {
-  min-width: 0;
-}
 .project-readme {
   overflow-wrap: anywhere;
   color: var(--muted);
@@ -2237,7 +2347,7 @@ body {
   margin-bottom: 22px;
   background: var(--panel);
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: var(--radius-md);
 }
 .project-readme pre code {
   padding: 0;
@@ -2321,18 +2431,8 @@ body {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px clamp(16px, 2.4vw, 32px);
+  padding: 12px clamp(16px, 2.4vw, 32px);
   border-bottom: 1px solid var(--line);
-}
-.finder-nav {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 14px;
-  color: var(--muted);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  flex-shrink: 0;
 }
 .finder-title {
   min-width: 0;
@@ -2345,8 +2445,21 @@ body {
   text-overflow: ellipsis;
 }
 .finder-account {
+  position: relative;
   margin-left: auto;
   flex-shrink: 0;
+  min-height: 44px;
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.finder-account::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 8px;
+  height: 1px;
+  background: var(--line);
 }
 .finder-grid {
   display: grid;
@@ -2366,16 +2479,12 @@ body {
   align-items: center;
   gap: 14px;
   padding: 6px 4px;
-  border-radius: 12px;
+  border-radius: var(--radius-md);
   color: inherit;
 }
 .finder-item:is(:hover, :focus-visible) {
   /* The photos pass over the neighbouring folders. */
   z-index: 2;
-}
-.finder-item:focus-visible {
-  outline: 2px solid var(--accent-glow);
-  outline-offset: 2px;
 }
 .finder-folder {
   position: relative;
@@ -2491,15 +2600,19 @@ body {
   margin: 14px clamp(16px, 2.4vw, 32px) 0;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--input-bg);
+  border-radius: var(--radius-pill);
+  background: var(--chrome-well);
 }
 .finder-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex: 1 1 0;
   min-width: 0;
-  padding: 8px 12px;
+  min-height: 44px;
+  padding: 8px 14px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   background: none;
   color: var(--muted);
   font: inherit;
@@ -2508,18 +2621,13 @@ body {
   cursor: pointer;
   transition:
     background 0.2s,
-    color 0.2s;
+    color 0.2s,
+    scale 0.16s var(--ease-apple);
 }
 .finder-tab[aria-selected="true"] {
-  background: var(--control-active);
+  background: var(--pill-active);
   color: var(--text);
-  box-shadow:
-    0 2px 6px #0003,
-    inset 0 1px 0 #ffffff0d;
-}
-.finder-tab:focus-visible {
-  outline: 2px solid var(--accent-glow);
-  outline-offset: 2px;
+  box-shadow: var(--pill-shadow);
 }
 @media (hover: hover) {
   .finder-tab:hover {
@@ -2601,17 +2709,31 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 28px 4px;
   }
-  .finder-nav {
-    display: none;
-  }
 }
 
-/* A photo post's own page: as wide as the header card. The title card, the
-   post's details, then every photo in columns (each keeps its own shape, so
-   horizontal photos stay horizontal). */
-.page-shell.photo-post-page {
+/* Photo post and project detail pages match the navbar's side gutter so cover
+   and navigation cards line up edge-to-edge with the header bar. */
+.page-shell.photo-post-page,
+.page-shell.project-detail-page {
   max-width: none;
   padding-inline: var(--page-gutter);
+}
+/* Project detail prose and summary keep the same horizontal whitespace as the
+   About and Contact pages (.page-shell: 8% padding capped at 1600px; 5.5% at
+   <= 1100px) so the content column does not stretch edge-to-edge. */
+.project-detail-page :is(.project-summary, .project-story) {
+  max-width: min(1344px, 89.36%);
+  margin-inline: auto;
+}
+@media (max-width: 1100px) {
+  .project-detail-page :is(.project-summary, .project-story) {
+    max-width: 94.68%;
+  }
+}
+@media (max-width: 899px) {
+  .project-detail-page :is(.project-summary, .project-story) {
+    max-width: 100%;
+  }
 }
 .photo-post-location {
   display: inline-flex;
@@ -2631,11 +2753,219 @@ body {
   break-inside: avoid;
   margin-bottom: clamp(12px, 1.6vw, 24px);
 }
+.photo-post-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  overflow: hidden;
+  cursor: zoom-in;
+  transition: scale 0.18s var(--ease-apple);
+}
+.photo-post-trigger:active {
+  scale: 0.985;
+}
 .photo-post-gallery img {
   display: block;
   width: 100%;
   height: auto;
   background: var(--control-active);
+  transition: transform 0.36s var(--ease-apple);
+}
+@media (hover: hover) and (pointer: fine) {
+  .photo-post-trigger:hover img {
+    transform: scale(1.02);
+  }
+}
+/* Native top-layer lightbox for enlarged photography. */
+body:has(.photo-lightbox[open]) {
+  overflow: hidden;
+}
+.photo-lightbox {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f2f3f5;
+  overflow: hidden;
+}
+.photo-lightbox[open] {
+  animation: lightbox-fade 0.22s var(--ease-apple) both;
+}
+.photo-lightbox::backdrop {
+  background: rgba(11, 12, 14, 0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+.photo-lightbox-shell {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  padding: clamp(16px, 2.5vw, 28px);
+  gap: 16px;
+}
+.photo-lightbox-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  pointer-events: none;
+}
+.photo-lightbox-bar > * {
+  pointer-events: auto;
+}
+.photo-lightbox-pill,
+.photo-lightbox-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(
+    145deg,
+    rgba(28, 31, 38, 0.78),
+    rgba(16, 18, 22, 0.64)
+  );
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  color: #f2f3f5;
+}
+.photo-lightbox-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border-radius: var(--radius-pill);
+  font-family: var(--font-label);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+}
+.photo-lightbox-btn {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: var(--radius-pill);
+  transition:
+    background 0.2s,
+    color 0.2s,
+    scale 0.16s var(--ease-apple);
+}
+@media (hover: hover) {
+  .photo-lightbox-btn:hover {
+    color: var(--accent-glow);
+    background: rgba(38, 42, 50, 0.88);
+  }
+}
+.photo-lightbox-btn:active {
+  scale: 0.94;
+}
+.photo-lightbox-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: clamp(12px, 2vw, 28px);
+  min-height: 0;
+  touch-action: pan-y;
+}
+.photo-lightbox-image {
+  grid-column: 2;
+  display: block;
+  max-width: min(100%, 1320px);
+  max-height: calc(100dvh - 136px);
+  min-height: 0;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+  user-select: none;
+  -webkit-user-drag: none;
+  animation: lightbox-photo 0.22s var(--ease-apple) both;
+}
+.photo-lightbox-prev {
+  grid-column: 1;
+}
+.photo-lightbox-next {
+  grid-column: 3;
+}
+.photo-lightbox-mobile-nav {
+  display: none;
+  justify-content: center;
+  gap: 14px;
+}
+@keyframes lightbox-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lightbox-photo {
+  from {
+    opacity: 0;
+    scale: 0.97;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@media (max-width: 640px) {
+  .photo-lightbox-stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .photo-lightbox-image {
+    grid-column: 1;
+    max-height: calc(100dvh - 180px);
+  }
+  .photo-lightbox-prev,
+  .photo-lightbox-next {
+    display: none;
+  }
+  .photo-lightbox-mobile-nav {
+    display: flex;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .photo-lightbox::backdrop {
+    background: rgba(11, 12, 14, 0.95);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .photo-lightbox-pill,
+  .photo-lightbox-btn {
+    background: #181b21;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .photo-post-trigger,
+  .photo-post-gallery img,
+  .photo-lightbox[open],
+  .photo-lightbox-image {
+    animation: none;
+    transition: none;
+  }
+  .photo-post-trigger:active,
+  .photo-lightbox-btn:active {
+    scale: none;
+  }
+  .photo-post-trigger:hover img {
+    transform: none;
+  }
 }
 @media (max-width: 1099px) {
   .photo-post-gallery {
@@ -2668,11 +2998,8 @@ body {
 }
 .writing-paper {
   padding: clamp(28px, 7vw, 88px) clamp(22px, 7vw, 88px);
-  background: var(--panel);
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  box-shadow: var(--neumorphic);
+  border-radius: var(--radius-lg);
 }
 .writing-header {
   margin-bottom: clamp(32px, 5vw, 56px);
@@ -2738,15 +3065,15 @@ body {
   margin-top: 80px;
 }
 
-/* Card mode has no intro card: the project cards are the hero, centred in one
-   column between the page gutters. */
+/* Card mode has no intro card: the project cards span the full page gutter,
+   lining up edge-to-edge with the navbar and the Finder window below. */
 .hero.hero-list {
   display: block;
   min-height: 0;
   padding-inline: var(--page-gutter);
 }
 .hero-list .hero-work {
-  max-width: 1180px;
+  width: 100%;
   margin-inline: auto;
 }
 /* Project detail heading row wraps cleanly above phone widths. */

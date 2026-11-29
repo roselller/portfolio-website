@@ -65,7 +65,7 @@ function DrawnCross() {
   );
 }
 
-export function ContactForm({ configured }: { configured: boolean }) {
+export function ContactForm() {
   const [pending, startTransition] = useTransition();
   const [result, setResult] = useState<ContactResult | null>(null);
   const [feedback, setFeedback] = useState<SendFeedback>(null);
@@ -306,10 +306,8 @@ export function ContactForm({ configured }: { configured: boolean }) {
                 </>
               )}
             </Button>
-            <p className="form-note" aria-live="polite">
-              {!configured
-                ? "This preview is not accepting messages yet."
-                : "Your details are used only to respond to your message."}
+            <p className="form-note">
+              Your details are used only to respond to your message.
             </p>
           </m.form>
         )}

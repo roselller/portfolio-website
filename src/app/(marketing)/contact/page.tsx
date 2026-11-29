@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/ContactForm";
-import { isContactConfigured } from "@/lib/rate-limit";
 import { profile } from "@/data/profile";
 import { SocialLinks } from "@/components/SocialLinks";
 
@@ -38,7 +37,7 @@ export default function ContactPage() {
             <SocialLinks />
           </div>
         </div>
-        <ContactForm configured={isContactConfigured()} />
+        <ContactForm />
       </div>
     </main>
   );

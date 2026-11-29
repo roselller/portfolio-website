@@ -8,6 +8,7 @@ import {
   Asterisk,
   MapPin,
 } from "lucide-react";
+import { PhotoGallery } from "@/components/PhotoGallery";
 import { ProjectCoverTitle } from "@/components/ProjectCoverTitle";
 import { getPosts } from "@/lib/photos";
 import { instagramPostUrl, isPostId, postImages } from "@/lib/photo-posts";
@@ -110,26 +111,7 @@ export default async function PhotoPostPage({ params }: Props) {
           )}
         </div>
       )}
-      <ol className="photo-post-gallery">
-        {images.map((image, index) => (
-          <li key={image.src}>
-            {/* Plain images: the files are already sized and compressed by
-                scripts/add-photos.mjs. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={image.src}
-              // Half-size files fill the columns on ordinary screens.
-              srcSet={`${image.small} ${image.width / 2}w, ${image.src} ${image.width}w`}
-              sizes="(max-width: 699px) 50vw, (max-width: 1099px) 33vw, 25vw"
-              alt={image.alt}
-              width={image.width}
-              height={image.height}
-              loading={index === 0 ? "eager" : "lazy"}
-              decoding="async"
-            />
-          </li>
-        ))}
-      </ol>
+      <PhotoGallery key={post.id} images={images} title={post.title} />
       {earlier && later && (
         <nav
           className="project-directions neu-card"

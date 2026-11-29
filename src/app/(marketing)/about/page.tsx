@@ -25,10 +25,10 @@ export default function AboutPage() {
             work quietly simpler.
           </p>
           <p className="page-lead">
-            Away from the desk, I build on the side: an on-device translator for
-            macOS, a city-building game in Python, machine learning experiments,
-            and this site. I also take photographs, and I studied Korean as a
-            minor.
+            I love building, expanding my creativity, and empowering my skills
+            with projects utilizing various expertise. On the side, I take
+            photos of what I find stunning, write out my thoughts, and even
+            studied Korean as a minor back in Polytechnic.
           </p>
         </div>
         <NeumorphicCard className="about-note">
