@@ -46,7 +46,13 @@ export async function GET(
     return new Response(bytes as BodyInit, {
       headers: { "Content-Type": "image/webp", "Cache-Control": FOREVER },
     });
-  } catch {
+  } catch (error) {
+    // Visible in the host's logs (e.g. an expired token returns 401/403). The
+    // message holds no secret: the token is only ever sent in a header.
+    console.error(
+      `Photo fetch failed (${id}/${name}):`,
+      error instanceof Error ? error.message : "unknown error",
+    );
     return new Response(null, { status: 502 });
   }
 }
